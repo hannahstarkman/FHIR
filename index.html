@@ -57,6 +57,8 @@ textarea{display:block;width:100%;min-height:100px;padding:13px;border:1px solid
 <section class="card full"><h2>👤 Patient details</h2><div id="identity" class="patient-name"></div><p id="birthdate" class="meta"></p></section>
 <section class="card"><h2>📈 Recent test results</h2><div id="results" class="items"></div><p class="note">Results are shown as recorded. The app does not interpret results as normal or abnormal.</p></section>
 <section class="card"><h2>💊 Prescribed medications</h2><div id="medications" class="items"></div><p class="note">A prescription record does not confirm whether a medication is being taken.</p></section>
+<section class="card"><h2>⚕️ Allergies and intolerances</h2><div id="allergies" class="items"></div><p class="note">If nothing is listed, that does not necessarily mean you have no allergies.</p></section>
+<section class="card"><h2>💉 Immunizations</h2><div id="immunizations" class="items"></div><p class="note">This may not include your complete vaccination history.</p></section>
 <section class="card"><h2>🩺 Recorded conditions</h2><div id="conditions" class="items"></div><p class="note">These are documented conditions, not a complete medical history.</p></section>
 <section class="card"><h2>📅 Upcoming appointment</h2><div id="appointments" class="items"></div><p class="note">Appointment details may not be available for every visit.</p></section>
 <section class="card full" id="prep"><h2>✨ My appointment preparation</h2><p class="note">Add items from your health overview or create your own questions. Your checklist stays on this page and is not added to your medical record.</p><div id="checklist" class="items"></div><label for="question"><strong>My own questions or concerns</strong></label><textarea id="question" placeholder="What do you want to ask your healthcare provider?"></textarea><div class="actions no-print"><button class="button" id="print" type="button">Print / save my prep sheet</button><button class="button secondary" id="clear" type="button">Clear checklist</button></div></section>
@@ -87,8 +89,8 @@ function search(client,type,patientId,optional){
 function loadSummary(client){
   if(!client.patient || !client.patient.id)throw new Error("We could not find your patient information. Please try signing in again.");
   var id=client.patient.id;
-  return Promise.all([client.patient.read(),search(client,"Condition",id),search(client,"MedicationRequest",id),search(client,"Observation",id),search(client,"Appointment",id,true)])
-    .then(function(rows){summary={patient:rows[0],problems:rows[1],medications:rows[2],results:rows[3],appointments:rows[4],allergies:[],immunizations:[]};return summary;});
+  return Promise.all([client.patient.read(),search(client,"Condition",id),search(client,"MedicationRequest",id),search(client,"Observation",id),search(client,"Appointment",id,true),search(client,"AllergyIntolerance",id,true),search(client,"Immunization",id,true)])
+    .then(function(rows){summary={patient:rows[0],problems:rows[1],medications:rows[2],results:rows[3],appointments:rows[4],allergies:rows[5],immunizations:rows[6]};return summary;});
 }
 function showSummary(data){
   el("signed-out").hidden=true;el("record").hidden=false;el("start").hidden=true;
@@ -106,6 +108,18 @@ function showSummary(data){
   renderGroup("conditions",data.problems,function(c){
     var name=codeText(c.code)||"Unnamed condition",status=codeText(c.clinicalStatus)||"Status not recorded";
     return {title:name,detail:"Clinical status: "+status,status:status,key:"Condition: "+name};
+  });
+  if(data.allergies===null){renderEmpty("allergies","Allergy information is not available right now.");}
+  else renderGroup("allergies",data.allergies,function(a){
+    var name=codeText(a.code)||"Allergy or intolerance";
+    var reactions=(a.reaction||[]).map(function(r){return (r.manifestation||[]).map(codeText).filter(Boolean).join(", ");}).filter(Boolean).join("; ");
+    var status=codeText(a.clinicalStatus)||"Status not recorded";
+    return {title:name,detail:"Reaction: "+(reactions||"Not recorded"),status:status,key:"Allergy or intolerance: "+name};
+  });
+  if(data.immunizations===null){renderEmpty("immunizations","Immunization information is not available right now.");}
+  else renderGroup("immunizations",data.immunizations.slice().sort(function(a,b){return (b.occurrenceDateTime||"").localeCompare(a.occurrenceDateTime||"");}),function(i){
+    var name=codeText(i.vaccineCode)||"Immunization";
+    return {title:name,detail:"Status: "+(i.status||"Not recorded"),date:dateText(i.occurrenceDateTime||i.recorded),key:"Immunization: "+name};
   });
   if(data.appointments===null){renderEmpty("appointments","Appointment information is not available right now.");}
   else {var upcoming=data.appointments.filter(function(a){return a.status!=="cancelled" && a.status!=="entered-in-error" && a.start && new Date(a.start)>=new Date();}).sort(function(a,b){return a.start.localeCompare(b.start);});
@@ -243,9 +257,9 @@ function renderChecklist(){
       var patient = data.patient;
       var entries = [entry(patient)];
       var problems = data.problems.map(entry);
-      var allergies = data.allergies.map(entry);
+      var allergies = (data.allergies || []).map(entry);
       var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
+      var immunizations = (data.immunizations || []).map(entry);
       var results = data.results.map(entry);
       entries = entries.concat(problems, allergies, medications, immunizations, results);
 
