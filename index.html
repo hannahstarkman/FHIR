@@ -25,7 +25,7 @@ a{color:var(--purple)} .shell{max-width:1100px;margin:auto;padding:0 22px 56px} 
 .item-head{display:flex;justify-content:space-between;align-items:start;gap:8px;flex-wrap:wrap}.item-title{font-weight:730}.meta{font-size:13px;color:var(--muted)}.pill{background:var(--lav);color:var(--purple);border-radius:30px;padding:3px 9px;font-size:12px;font-weight:750}
 .item .button{font-size:12px;padding:6px 11px;margin-top:9px}.empty{padding:13px;background:var(--pale);border-radius:12px;color:var(--muted)}
 textarea{display:block;width:100%;min-height:100px;padding:13px;border:1px solid #cbbce9;border-radius:12px;resize:vertical;background:#fff;color:var(--ink)}
-.check-row{display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.check-row input{margin-top:6px;accent-color:var(--violet)}
+.check-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}.check-row span{flex:1}.remove-item{border:0;background:var(--lav);color:var(--purple);border-radius:9px;padding:6px 10px;font-size:13px;font-weight:650;cursor:pointer}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.privacy{padding:14px;border-radius:12px;background:var(--pale);font-size:13px;color:var(--muted)}
 .error{color:var(--rose);background:#fff0f4;padding:12px 15px;border-radius:12px;margin:17px 0}
 #qr{display:none;margin-top:14px}#share-link{min-height:65px;font-size:12px;margin-top:10px}.foot{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
@@ -142,7 +142,7 @@ function renderGroup(id,items,extract){
     var add=document.createElement("button");add.type="button";add.className="button secondary no-print";
     add.addEventListener("click",function(){
       if(!prepItems.some(function(p){return p.text===x.key;})){
-        prepItems.push({text:x.key,checked:false});
+        prepItems.push({text:x.key});
         renderChecklist();
       }
       syncPrepCards();
@@ -190,8 +190,12 @@ function renderChecklist(){
   var host=el("checklist");host.replaceChildren();
   if(!prepItems.length){var p=document.createElement("p");p.className="empty";p.textContent="No items added yet. Choose 'Add to visit prep' beside a result, medication, condition, or appointment.";host.appendChild(p);return;}
   prepItems.forEach(function(item,index){
-    var row=document.createElement("label");row.className="check-row";var cb=document.createElement("input");cb.type="checkbox";cb.checked=item.checked;cb.addEventListener("change",function(){item.checked=cb.checked;});
-    var span=document.createElement("span");span.textContent=item.text;row.appendChild(cb);row.appendChild(span);host.appendChild(row);
+    var row=document.createElement("div");row.className="check-row";
+    var span=document.createElement("span");span.textContent=item.text;row.appendChild(span);
+    var remove=document.createElement("button");remove.type="button";remove.className="remove-item no-print";
+    remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+item.text+" from visit prep");
+    remove.addEventListener("click",function(){prepItems.splice(index,1);renderChecklist();syncPrepCards();});
+    row.appendChild(remove);host.appendChild(row);
   });
 }
     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
