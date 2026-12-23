@@ -1,153 +1,125 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My summary | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyVisit | Your appointment, your questions</title>
+<script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root { --violet:#7655c8;--purple:#503b82;--lav:#eee8ff;--pale:#f8f5ff;--ink:#312a43;--muted:#625c70;--line:#e6def5;--white:#fff;--green:#22654a;--rose:#9a3557; }
+* {box-sizing:border-box} body{margin:0;background:linear-gradient(145deg,#f6f1ff,#fdfbff 50%,#f8f4ff);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea,input{font:inherit}button{cursor:pointer} button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #b39bf4;outline-offset:2px}
+a{color:var(--purple)} .shell{max-width:1100px;margin:auto;padding:0 22px 56px} .topbar{display:flex;justify-content:space-between;align-items:center;padding:24px 0;gap:15px}
+.brand{font-weight:850;font-size:25px;letter-spacing:-.7px;color:var(--purple)}.brand-icon{display:inline-grid;place-items:center;width:36px;height:36px;margin-right:8px;background:var(--violet);color:#fff;border-radius:12px}
+.topbar a{font-size:14px}.hero{border-radius:25px;padding:38px;background:linear-gradient(130deg,#7150bd,#a184e5);color:#fff;box-shadow:0 14px 32px #5a3a9224}
+.hero h1{font-size:clamp(27px,4vw,43px);line-height:1.16;margin:7px 0 12px;letter-spacing:-1px}.hero p{margin:0;max-width:680px}.eyebrow{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:750}
+.hero .button{margin-top:23px;background:white;color:var(--purple)}.button{border:0;border-radius:12px;padding:11px 18px;background:var(--violet);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.button.secondary{background:var(--lav);color:var(--purple)} .button:disabled{opacity:.55;cursor:not-allowed}
+.note{font-size:13px;color:var(--muted)}.section-title{margin:29px 0 13px;font-size:21px;letter-spacing:-.3px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.card{background:var(--white);border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:0 5px 20px #59468c0a}
+.card h2{font-size:18px;margin:0 0 9px;color:var(--purple)}.card h3{font-size:15px;margin:0 0 8px;color:var(--purple)}.card p{margin:6px 0}
+.card.full{grid-column:1/-1}.patient-name{font-size:24px;font-weight:800}.items{display:grid;gap:10px}.item{border:1px solid var(--line);background:#fdfcff;border-radius:12px;padding:13px}
+.item-head{display:flex;justify-content:space-between;align-items:start;gap:8px;flex-wrap:wrap}.item-title{font-weight:730}.meta{font-size:13px;color:var(--muted)}.pill{background:var(--lav);color:var(--purple);border-radius:30px;padding:3px 9px;font-size:12px;font-weight:750}
+.item .button{font-size:12px;padding:6px 11px;margin-top:9px}.empty{padding:13px;background:var(--pale);border-radius:12px;color:var(--muted)}
+textarea{display:block;width:100%;min-height:100px;padding:13px;border:1px solid #cbbce9;border-radius:12px;resize:vertical;background:#fff;color:var(--ink)}
+.check-row{display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.check-row input{margin-top:6px;accent-color:var(--violet)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.privacy{padding:14px;border-radius:12px;background:var(--pale);font-size:13px;color:var(--muted)}
+.error{color:var(--rose);background:#fff0f4;padding:12px 15px;border-radius:12px;margin:17px 0}
+#qr{display:none;margin-top:14px}#share-link{min-height:65px;font-size:12px;margin-top:10px}.foot{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:710px){.grid{grid-template-columns:1fr}.card.full{grid-column:auto}.hero{padding:26px}.shell{padding:0 15px 35px}.topbar{padding:17px 0}}
+@media print{body{background:white}.topbar,.hero,#signed-out,.no-print,#share-box,.foot{display:none!important}.card{box-shadow:none;break-inside:avoid}.shell{max-width:none}.print-only{display:block!important}}
+</style>
 </head>
 <body>
-  <main>
-    <h1>My summary</h1>
+<div class="shell">
+<header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true">✦</span>MyVisit</div><span class="note">A SMART on FHIR appointment-prep app</span></header>
+<main>
+<section class="hero"><div class="eyebrow">Feel ready for your next visit</div><h1>Your health, your questions,<br>your appointment.</h1><p>Review available health records, choose what matters to you, and prepare a conversation guide for your doctor.</p><a id="start" class="button" href="./launch.html">Connect to my sandbox record →</a></section>
+<section id="signed-out" class="card" style="margin-top:18px"><h2>How it works</h2><p>Connect through the SMART Health IT R4 patient sandbox, review your synthetic health information, and build a personal appointment checklist.</p><p class="note">This educational demo uses synthetic records. No medical advice is provided. <a href="./health.html">Hosting health check</a></p></section>
+<section id="record" hidden>
+<h2 class="section-title">Your health overview</h2>
+<div class="grid">
+<section class="card full"><h2>👤 Patient details</h2><div id="identity" class="patient-name"></div><p id="birthdate" class="meta"></p></section>
+<section class="card"><h2>📈 Recent test results</h2><div id="results" class="items"></div><p class="note">Results are shown as recorded. The app does not interpret results as normal or abnormal.</p></section>
+<section class="card"><h2>💊 Prescribed medications</h2><div id="medications" class="items"></div><p class="note">A prescription record does not confirm whether a medication is being taken.</p></section>
+<section class="card"><h2>🩺 Recorded conditions</h2><div id="conditions" class="items"></div><p class="note">These are documented conditions, not a complete medical history.</p></section>
+<section class="card"><h2>📅 Upcoming appointment</h2><div id="appointments" class="items"></div><p class="note">Appointment information depends on sandbox support and available records.</p></section>
+<section class="card full" id="prep"><h2>✨ My appointment preparation</h2><p class="note">Add items from your health overview or create your own questions. Your checklist stays in this page and is not saved to the FHIR server.</p><div id="checklist" class="items"></div><label for="question"><strong>My own questions or concerns</strong></label><textarea id="question" placeholder="What do you want to ask your healthcare provider?"></textarea><div class="actions no-print"><button class="button" id="print" type="button">Print / save my prep sheet</button><button class="button secondary" id="clear" type="button">Clear checklist</button></div></section>
+<section class="card full no-print" id="share-box"><h2>🔗 Share a structured health summary</h2><p>Optional Kill the Clipboard demo: package synthetic FHIR data into an International Patient Summary and create a SMART Health Link for another viewer.</p><div class="privacy"><strong>Demo sharing only.</strong> The encrypted summary is uploaded to an external public demonstration service. Use synthetic sandbox data only. The resulting link contains access material: treat it as sensitive and share only for this demonstration.</div><div class="actions"><button class="button secondary" id="share" type="button">Create SMART Health Link + QR</button></div><p id="share-status" role="status" class="note"></p><textarea id="share-link" hidden readonly aria-label="SMART Health Link viewer URL"></textarea><div id="qr" aria-label="QR code for SMART Health Link"></div></section>
+</div><p class="foot no-print"><a id="sign-out" href="./">Return to start / clear SMART session</a></p>
+</section>
+<p id="error" class="error" role="alert" hidden></p>
+</main><footer class="foot">MyVisit · Educational SMART on FHIR demonstration · Synthetic data only</footer>
+</div>
+<script>
 
-    <section id="signed-out">
-      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
-    </section>
-
-    <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
-
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
-
-      <section>
-        <h2>SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
-        <p id="share-status" class="muted"></p>
-        <textarea id="share-link" hidden readonly></textarea>
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
-      </section>
-
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
-
-    <p id="error" class="error" hidden></p>
-  </main>
-  <script>
-    var params = new URLSearchParams(location.search);
-    var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
-    var summary = null;
-
-    FHIR.oauth2.ready()
-      .then(loadSummary)
-      .then(showSummary)
-      .catch(function (error) {
-        if (cameBackFromAuth) showError(error);
-      });
-
-    document.getElementById("sign-out").addEventListener("click", function (event) {
-      event.preventDefault();
-      sessionStorage.clear();
-      location.href = "./";
-    });
-
-    document.getElementById("share").addEventListener("click", function () {
-      createHealthLink(summary).catch(function (error) {
-        document.getElementById("share-status").textContent = error.message || String(error);
-      });
-    });
-
-    // The sandbox does not implement Patient/$summary. These reads are the
-    // sections of an International Patient Summary, scoped to the signed-in patient.
-    function loadSummary(client) {
-      var id = client.patient.id;
-      return Promise.all([
-        client.patient.read(),
-        search(client, "Condition", id),
-        search(client, "AllergyIntolerance", id),
-        search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
-        search(client, "Observation", id)
-      ]).then(function (rows) {
-        summary = {
-          patient: rows[0],
-          problems: rows[1],
-          allergies: rows[2],
-          medications: rows[3],
-          immunizations: rows[4],
-          results: rows[5]
-        };
-        return summary;
-      });
-    }
-
-    function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
-        .then(function (bundle) {
-          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        })
-        .catch(function () { return []; });
-    }
-
-    function showSummary(data) {
-      document.getElementById("signed-out").hidden = true;
-      document.getElementById("record").hidden = false;
-      var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
-        formatAge(patient.birthDate)
-      ].join(" · ");
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
-      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
-      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillList("results", data.results, resultLine);
-    }
-
-    function fillList(id, items, label) {
-      var list = document.getElementById(id);
-      list.textContent = "";
-      if (!items.length) {
-        var empty = document.createElement("li");
-        empty.textContent = "None recorded";
-        list.appendChild(empty);
-        return;
-      }
-      items.forEach(function (item) {
-        var li = document.createElement("li");
-        li.textContent = label(item) || "Unnamed";
-        list.appendChild(li);
-      });
-    }
-
+var params = new URLSearchParams(location.search);
+var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+var summary = null, prepItems = [];
+function el(id){ return document.getElementById(id); }
+FHIR.oauth2.ready().then(loadSummary).then(showSummary).catch(function(error){if(cameBackFromAuth)showError(error);});
+el("sign-out").addEventListener("click",function(e){e.preventDefault();sessionStorage.clear();location.href="./";});
+el("share").addEventListener("click",function(){if(!summary)return;el("share").disabled=true;createHealthLink(summary).catch(function(err){el("share-status").textContent=err.message||String(err);}).finally(function(){el("share").disabled=false;});});
+el("print").addEventListener("click",function(){window.print();});
+el("clear").addEventListener("click",function(){prepItems=[];renderChecklist();});
+function search(client,type,patientId,optional){
+  return client.request(type+"?patient="+encodeURIComponent(patientId)+"&_count=50",{pageLimit:1}).then(function(bundle){
+    return ((bundle&&bundle.entry)||[]).map(function(e){return e.resource;}).filter(Boolean);
+  }).catch(function(error){if(optional)return null;throw new Error("Could not retrieve "+type+": "+(error.message||String(error)));});
+}
+function loadSummary(client){
+  if(!client.patient || !client.patient.id)throw new Error("The SMART server did not provide patient context.");
+  var id=client.patient.id;
+  return Promise.all([client.patient.read(),search(client,"Condition",id),search(client,"MedicationRequest",id),search(client,"Observation",id),search(client,"Appointment",id,true)])
+    .then(function(rows){summary={patient:rows[0],problems:rows[1],medications:rows[2],results:rows[3],appointments:rows[4],allergies:[],immunizations:[]};return summary;});
+}
+function showSummary(data){
+  el("signed-out").hidden=true;el("record").hidden=false;el("start").hidden=true;
+  el("identity").textContent=formatName(data.patient);
+  el("birthdate").textContent="Date of birth: "+(data.patient.birthDate||"Not recorded");
+  var obs=data.results.slice().sort(function(a,b){return (b.effectiveDateTime||b.issued||"").localeCompare(a.effectiveDateTime||a.issued||"");});
+  renderGroup("results",obs,function(o){
+    var n=codeText(o.code)||"Unspecified test";var value= o.valueQuantity && o.valueQuantity.value!=null?String(o.valueQuantity.value)+" "+(o.valueQuantity.unit||""):(o.valueString||"Value not available");
+    return {title:n,detail:"Result: "+value.trim(),date:dateText(o.effectiveDateTime||o.issued),status:o.status||"",key:"Test result: "+n+" ("+value.trim()+")"};
+  });
+  renderGroup("medications",data.medications,function(m){
+    var doses=(m.dosageInstruction||[]).map(function(d){return d.text||[d.doseAndRate&&d.doseAndRate[0]&&d.doseAndRate[0].doseQuantity&&[d.doseAndRate[0].doseQuantity.value,d.doseAndRate[0].doseQuantity.unit].filter(Boolean).join(" "),d.timing&&d.timing.repeat&&d.timing.repeat.frequency&&("Frequency: "+d.timing.repeat.frequency)].filter(Boolean).join(" · ");}).filter(Boolean).join("; ");
+    var name=medicationName(m);return {title:name,detail:doses||"Dose / frequency not recorded",status:m.status||"Status not recorded",key:"Prescription: "+name};
+  });
+  renderGroup("conditions",data.problems,function(c){
+    var name=codeText(c.code)||"Unnamed condition",status=codeText(c.clinicalStatus)||"Status not recorded";
+    return {title:name,detail:"Clinical status: "+status,status:status,key:"Condition: "+name};
+  });
+  if(data.appointments===null){renderEmpty("appointments","Appointment access is unavailable on this server or was not granted.");}
+  else {var upcoming=data.appointments.filter(function(a){return a.status!=="cancelled" && a.status!=="entered-in-error" && a.start && new Date(a.start)>=new Date();}).sort(function(a,b){return a.start.localeCompare(b.start);});
+    renderGroup("appointments",upcoming,function(a){return {title:codeText(a.reasonCode&&a.reasonCode[0])||"Appointment",date:dateText(a.start),detail:"Appointment status: "+(a.status||"Not recorded"),key:"Appointment: "+dateText(a.start)};});
+  }
+  renderChecklist();
+}
+function dateText(value){if(!value)return "Date not recorded";var d=new Date(value);return isNaN(d.getTime())?value:d.toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour: value.includes("T")?"numeric":undefined,minute:value.includes("T")?"2-digit":undefined});}
+function renderEmpty(id,message){el(id).replaceChildren();var p=document.createElement("p");p.className="empty";p.textContent=message;el(id).appendChild(p);}
+function renderGroup(id,items,extract){
+  if(!items||!items.length){renderEmpty(id,"No records available in this sandbox for this section.");return;}
+  var host=el(id);host.replaceChildren();
+  items.slice(0,12).forEach(function(item){
+    var x=extract(item),card=document.createElement("div");card.className="item";
+    var head=document.createElement("div");head.className="item-head";var title=document.createElement("span");title.className="item-title";title.textContent=x.title;head.appendChild(title);
+    if(x.status){var badge=document.createElement("span");badge.className="pill";badge.textContent=x.status;head.appendChild(badge);}card.appendChild(head);
+    if(x.detail){var p=document.createElement("p");p.textContent=x.detail;card.appendChild(p);}
+    if(x.date){var small=document.createElement("div");small.className="meta";small.textContent=x.date;card.appendChild(small);}
+    var add=document.createElement("button");add.type="button";add.className="button secondary no-print";add.textContent="＋ Add to visit prep";add.addEventListener("click",function(){if(!prepItems.some(function(p){return p.text===x.key;})){prepItems.push({text:x.key,checked:false});renderChecklist();}});card.appendChild(add);host.appendChild(card);
+  });
+}
+function renderChecklist(){
+  var host=el("checklist");host.replaceChildren();
+  if(!prepItems.length){var p=document.createElement("p");p.className="empty";p.textContent="No items added yet. Choose 'Add to visit prep' beside a result, medication, condition, or appointment.";host.appendChild(p);return;}
+  prepItems.forEach(function(item,index){
+    var row=document.createElement("label");row.className="check-row";var cb=document.createElement("input");cb.type="checkbox";cb.checked=item.checked;cb.addEventListener("change",function(){item.checked=cb.checked;});
+    var span=document.createElement("span");span.textContent=item.text;row.appendChild(cb);row.appendChild(span);host.appendChild(row);
+  });
+}
     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
     // then put that short manifest URL in the link. Spec:
     // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
@@ -318,6 +290,7 @@
       node.hidden = false;
       node.textContent = (error && error.message) || String(error);
     }
-  </script>
+
+</script>
 </body>
 </html>
