@@ -31,7 +31,18 @@ textarea{display:block;width:100%;min-height:100px;padding:13px;border:1px solid
 #qr{display:none;margin-top:14px}#share-link{min-height:65px;font-size:12px;margin-top:10px}.foot{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:710px){.grid{grid-template-columns:1fr}.card.full{grid-column:auto}.hero{padding:26px}.shell{padding:0 15px 35px}.topbar{padding:17px 0}}
-@media print{body{background:white}.topbar,.hero,#signed-out,.no-print,#share-box,.foot{display:none!important}.card{box-shadow:none;break-inside:avoid}.shell{max-width:none}.print-only{display:block!important}}
+#print-sheet{display:none}
+@media print{
+  @page{margin:18mm}
+  body{background:#fff;color:#312a43}
+  body>.shell{display:none!important}
+  #print-sheet{display:block!important;max-width:760px;margin:auto;font-size:12pt}
+  #print-sheet h1{color:#503b82;font-size:25pt;margin:0 0 5mm}
+  #print-sheet h2{color:#503b82;font-size:14pt;margin:9mm 0 3mm}
+  #print-sheet .print-name{font-size:16pt;font-weight:700}
+  #print-sheet li{padding:3mm 0;break-inside:avoid}
+  #print-sheet .print-comments{white-space:pre-wrap;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
@@ -55,6 +66,7 @@ textarea{display:block;width:100%;min-height:100px;padding:13px;border:1px solid
 <p id="error" class="error" role="alert" hidden></p>
 </main><footer class="foot">MyVisit · Appointment preparation tool</footer>
 </div>
+<section id="print-sheet" aria-label="Printable appointment preparation summary"></section>
 <script>
 
 var params = new URLSearchParams(location.search);
@@ -64,7 +76,8 @@ function el(id){ return document.getElementById(id); }
 FHIR.oauth2.ready().then(loadSummary).then(showSummary).catch(function(error){if(cameBackFromAuth)showError(error);});
 el("sign-out").addEventListener("click",function(e){e.preventDefault();sessionStorage.clear();location.href="./";});
 el("share").addEventListener("click",function(){if(!summary)return;el("share").disabled=true;createHealthLink(summary).catch(function(err){el("share-status").textContent=err.message||String(err);}).finally(function(){el("share").disabled=false;});});
-el("print").addEventListener("click",function(){window.print();});
+el("print").addEventListener("click",function(){buildPrintSheet();window.print();});
+window.addEventListener("beforeprint",buildPrintSheet);
 el("clear").addEventListener("click",function(){prepItems=[];renderChecklist();syncPrepCards();});
 function search(client,type,patientId,optional){
   return client.request(type+"?patient="+encodeURIComponent(patientId)+"&_count=50",{pageLimit:1}).then(function(bundle){
@@ -136,6 +149,28 @@ function syncPrepCard(card){
 }
 function syncPrepCards(){
   document.querySelectorAll(".item[data-prep-key]").forEach(syncPrepCard);
+}
+// The printed page contains only the authorized patient's name, items deliberately
+// added to visit prep, and the patient's own comments. It does not print the dashboard.
+function buildPrintSheet(){
+  var sheet=el("print-sheet");
+  sheet.replaceChildren();
+  var heading=document.createElement("h1");heading.textContent="MyVisit · Appointment preparation";sheet.appendChild(heading);
+  var name=document.createElement("div");name.className="print-name";
+  name.textContent=summary&&summary.patient?formatName(summary.patient):"Name not available";
+  sheet.appendChild(name);
+  var section=document.createElement("h2");section.textContent="Items I want to discuss";sheet.appendChild(section);
+  if(prepItems.length){
+    var list=document.createElement("ul");
+    prepItems.forEach(function(item){var li=document.createElement("li");li.textContent=item.text;list.appendChild(li);});
+    sheet.appendChild(list);
+  } else {
+    var empty=document.createElement("p");empty.textContent="No items selected.";sheet.appendChild(empty);
+  }
+  var comments=document.createElement("h2");comments.textContent="My questions and comments";sheet.appendChild(comments);
+  var p=document.createElement("p");p.className="print-comments";
+  p.textContent=el("question").value.trim()||"No additional comments.";
+  sheet.appendChild(p);
 }
 function renderChecklist(){
   var host=el("checklist");host.replaceChildren();
