@@ -34,10 +34,10 @@ textarea{display:block;width:100%;min-height:100px;padding:13px;border:1px solid
 </head>
 <body>
 <div class="shell">
-<header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true">✦</span>MyVisit</div><span class="note">A SMART on FHIR appointment-prep app</span></header>
+<header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true">✦</span>MyVisit</div><span class="note">Your appointment preparation companion</span></header>
 <main>
-<section class="hero"><div class="eyebrow">Feel ready for your next visit</div><h1>Your health, your questions,<br>your appointment.</h1><p>Review available health records, choose what matters to you, and prepare a conversation guide for your doctor.</p><a id="start" class="button" href="./launch.html">Connect to my sandbox record →</a></section>
-<section id="signed-out" class="card" style="margin-top:18px"><h2>How it works</h2><p>Connect through the SMART Health IT R4 patient sandbox, review your synthetic health information, and build a personal appointment checklist.</p><p class="note">This educational demo uses synthetic records. No medical advice is provided. <a href="./health.html">Hosting health check</a></p></section>
+<section class="hero"><div class="eyebrow">Feel ready for your next visit</div><h1>Your health, your questions,<br>your appointment.</h1><p>Review available health records, choose what matters to you, and prepare a conversation guide for your doctor.</p><a id="start" class="button" href="./launch.html">View my records →</a></section>
+<section id="signed-out" class="card" style="margin-top:18px"><h2>How it works</h2><p>Review your health information, choose what you want to discuss, and make a personal appointment checklist.</p><p class="note">Your health information can help guide conversations with your care team. This app does not provide medical advice.</p></section>
 <section id="record" hidden>
 <h2 class="section-title">Your health overview</h2>
 <div class="grid">
@@ -45,13 +45,13 @@ textarea{display:block;width:100%;min-height:100px;padding:13px;border:1px solid
 <section class="card"><h2>📈 Recent test results</h2><div id="results" class="items"></div><p class="note">Results are shown as recorded. The app does not interpret results as normal or abnormal.</p></section>
 <section class="card"><h2>💊 Prescribed medications</h2><div id="medications" class="items"></div><p class="note">A prescription record does not confirm whether a medication is being taken.</p></section>
 <section class="card"><h2>🩺 Recorded conditions</h2><div id="conditions" class="items"></div><p class="note">These are documented conditions, not a complete medical history.</p></section>
-<section class="card"><h2>📅 Upcoming appointment</h2><div id="appointments" class="items"></div><p class="note">Appointment information depends on sandbox support and available records.</p></section>
-<section class="card full" id="prep"><h2>✨ My appointment preparation</h2><p class="note">Add items from your health overview or create your own questions. Your checklist stays in this page and is not saved to the FHIR server.</p><div id="checklist" class="items"></div><label for="question"><strong>My own questions or concerns</strong></label><textarea id="question" placeholder="What do you want to ask your healthcare provider?"></textarea><div class="actions no-print"><button class="button" id="print" type="button">Print / save my prep sheet</button><button class="button secondary" id="clear" type="button">Clear checklist</button></div></section>
-<section class="card full no-print" id="share-box"><h2>🔗 Share a structured health summary</h2><p>Optional Kill the Clipboard demo: package synthetic FHIR data into an International Patient Summary and create a SMART Health Link for another viewer.</p><div class="privacy"><strong>Demo sharing only.</strong> The encrypted summary is uploaded to an external public demonstration service. Use synthetic sandbox data only. The resulting link contains access material: treat it as sensitive and share only for this demonstration.</div><div class="actions"><button class="button secondary" id="share" type="button">Create SMART Health Link + QR</button></div><p id="share-status" role="status" class="note"></p><textarea id="share-link" hidden readonly aria-label="SMART Health Link viewer URL"></textarea><div id="qr" aria-label="QR code for SMART Health Link"></div></section>
-</div><p class="foot no-print"><a id="sign-out" href="./">Return to start / clear SMART session</a></p>
+<section class="card"><h2>📅 Upcoming appointment</h2><div id="appointments" class="items"></div><p class="note">Appointment details may not be available for every visit.</p></section>
+<section class="card full" id="prep"><h2>✨ My appointment preparation</h2><p class="note">Add items from your health overview or create your own questions. Your checklist stays on this page and is not added to your medical record.</p><div id="checklist" class="items"></div><label for="question"><strong>My own questions or concerns</strong></label><textarea id="question" placeholder="What do you want to ask your healthcare provider?"></textarea><div class="actions no-print"><button class="button" id="print" type="button">Print / save my prep sheet</button><button class="button secondary" id="clear" type="button">Clear checklist</button></div></section>
+<section class="card full no-print" id="share-box"><h2>🔗 Share your health summary</h2><p>Create a link or QR code to share a summary of your health information.</p><p class="note">Anyone with the link can view your summary. Share it only with someone you trust.</p><div class="actions"><button class="button secondary" id="share" type="button">Create sharing link + QR code</button></div><p id="share-status" role="status" class="note"></p><textarea id="share-link" hidden readonly aria-label="Health summary sharing link"></textarea><div id="qr" aria-label="QR code for sharing your summary"></div></section>
+</div><p class="foot no-print"><a id="sign-out" href="./">Start over</a></p>
 </section>
 <p id="error" class="error" role="alert" hidden></p>
-</main><footer class="foot">MyVisit · Educational SMART on FHIR demonstration · Synthetic data only</footer>
+</main><footer class="foot">MyVisit · Appointment preparation tool</footer>
 </div>
 <script>
 
@@ -70,7 +70,7 @@ function search(client,type,patientId,optional){
   }).catch(function(error){if(optional)return null;throw new Error("Could not retrieve "+type+": "+(error.message||String(error)));});
 }
 function loadSummary(client){
-  if(!client.patient || !client.patient.id)throw new Error("The SMART server did not provide patient context.");
+  if(!client.patient || !client.patient.id)throw new Error("We could not find your patient information. Please try signing in again.");
   var id=client.patient.id;
   return Promise.all([client.patient.read(),search(client,"Condition",id),search(client,"MedicationRequest",id),search(client,"Observation",id),search(client,"Appointment",id,true)])
     .then(function(rows){summary={patient:rows[0],problems:rows[1],medications:rows[2],results:rows[3],appointments:rows[4],allergies:[],immunizations:[]};return summary;});
@@ -92,7 +92,7 @@ function showSummary(data){
     var name=codeText(c.code)||"Unnamed condition",status=codeText(c.clinicalStatus)||"Status not recorded";
     return {title:name,detail:"Clinical status: "+status,status:status,key:"Condition: "+name};
   });
-  if(data.appointments===null){renderEmpty("appointments","Appointment access is unavailable on this server or was not granted.");}
+  if(data.appointments===null){renderEmpty("appointments","Appointment information is not available right now.");}
   else {var upcoming=data.appointments.filter(function(a){return a.status!=="cancelled" && a.status!=="entered-in-error" && a.start && new Date(a.start)>=new Date();}).sort(function(a,b){return a.start.localeCompare(b.start);});
     renderGroup("appointments",upcoming,function(a){return {title:codeText(a.reasonCode&&a.reasonCode[0])||"Appointment",date:dateText(a.start),detail:"Appointment status: "+(a.status||"Not recorded"),key:"Appointment: "+dateText(a.start)};});
   }
@@ -101,7 +101,7 @@ function showSummary(data){
 function dateText(value){if(!value)return "Date not recorded";var d=new Date(value);return isNaN(d.getTime())?value:d.toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour: value.includes("T")?"numeric":undefined,minute:value.includes("T")?"2-digit":undefined});}
 function renderEmpty(id,message){el(id).replaceChildren();var p=document.createElement("p");p.className="empty";p.textContent=message;el(id).appendChild(p);}
 function renderGroup(id,items,extract){
-  if(!items||!items.length){renderEmpty(id,"No records available in this sandbox for this section.");return;}
+  if(!items||!items.length){renderEmpty(id,"No information is available for this section right now.");return;}
   var host=el(id);host.replaceChildren();
   items.slice(0,12).forEach(function(item){
     var x=extract(item),card=document.createElement("div");card.className="item";
@@ -125,7 +125,7 @@ function renderChecklist(){
     // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
     async function createHealthLink(data) {
       var status = document.getElementById("share-status");
-      status.textContent = "Encrypting the summary…";
+      status.textContent = "Preparing your summary…";
       var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
       var bundle = ipsBundle(data);
       var keyBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -134,7 +134,7 @@ function renderChecklist(){
         .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
         .encrypt(keyBytes);
 
-      status.textContent = "Hosting the encrypted file…";
+      status.textContent = "Creating your sharing link…";
       var created = await fetch("https://api.vaxx.link/api/shl", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -164,7 +164,7 @@ function renderChecklist(){
       box.hidden = false;
       box.value = viewer;
       await drawQr(viewer);
-      status.textContent = "Scan this code, or copy the link.";
+      status.textContent = "Scan this code or copy the link to share your summary.";
     }
 
     function drawQr(text) {
