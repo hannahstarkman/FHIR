@@ -4,7 +4,7 @@
 **Launch page:** https://hannahstarkman.github.io/FHIR/launch.html  
 **Repository:** https://github.com/hannahstarkman/FHIR
 
-MyVisit is an educational, patient-facing **SMART on FHIR R4** application. It uses synthetic patient records to help patients review health information and create a visit-preparation checklist. Purple/lavender cards organize available test results, prescriptions, diagnoses, and optional appointments. Users may add items to a personal checklist, write questions, and print a visit-preparation sheet.
+MyVisit is an educational, patient-facing **SMART on FHIR R4** application. It uses synthetic patient records to help patients review health information and create a visit-preparation checklist. Purple/lavender cards organize available test results, prescriptions, diagnoses, and optional appointments. Users may add items to a personal checklist, write questions, and print a focused visit-preparation sheet containing only their name, selected discussion items, and written questions.
 
 ## Launch instructions — start here
 
@@ -13,7 +13,7 @@ MyVisit is an educational, patient-facing **SMART on FHIR R4** application. It u
 3. The app starts a **patient-standalone launch** against the **SMART Health IT R4 sandbox** at `https://launch.smarthealthit.org`; no manual server settings or credentials are required for the default simulated patient flow.
 4. Complete the sandbox's synthetic patient selection/authorization screens when prompted.
 5. The browser returns to `index.html`. A successful launch shows the selected synthetic patient's details, FHIR data cards, and the My appointment preparation area.
-6. Choose **Add to visit prep** beside a record, enter questions, and select **Print / save my prep sheet**.
+6. Choose **Add to visit prep** beside a record, enter questions, and select **Print / save my prep sheet** to print only the patient's name, chosen items, and any written questions (not the entire dashboard).
 7. Optional: select **Create SMART Health Link + QR**, then open the resulting viewer link to test synthetic-data sharing. This relies on an external demonstration API and may not always be available.
 8. To start again, use **Return to start / clear SMART session**.
 
@@ -21,7 +21,7 @@ A hosting check is also available at https://hannahstarkman.github.io/FHIR/healt
 
 ## Requirement 1 — Working app and purpose
 
-**Intended user:** patients preparing for appointments. **Problem:** records are spread across sections and patients can forget important questions. **Main improvement over the original starter:** a styled patient-friendly appointment-preparation workflow that lets the patient select specific record items, add free-text questions, and print a personalized checklist. The app is not a diagnosis, treatment, triage, or clinical decision-support tool.
+**Intended user:** patients preparing for appointments. **Problem:** records are spread across sections and patients can forget important questions. **Main improvement over the original starter:** a styled patient-friendly appointment-preparation workflow that lets the patient select specific record items, add free-text questions, and print a personalized checklist showing only the patient's name, selected items, and questions. The app is not a diagnosis, treatment, triage, or clinical decision-support tool.
 
 ## Requirement 2 — FHIR data retrieval and use
 
