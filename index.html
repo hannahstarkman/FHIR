@@ -119,7 +119,7 @@ function showSummary(data){
   if(data.immunizations===null){renderEmpty("immunizations","Immunization information is not available right now.");}
   else renderGroup("immunizations",data.immunizations.slice().sort(function(a,b){return (b.occurrenceDateTime||"").localeCompare(a.occurrenceDateTime||"");}),function(i){
     var name=codeText(i.vaccineCode)||"Immunization";
-    return {title:name,detail:"Status: "+(i.status||"Not recorded"),date:dateText(i.occurrenceDateTime||i.recorded),key:"Immunization: "+name};
+    return {title:name,detail:"Status: "+(i.status||"Not recorded"),date:dateText(i.occurrenceDateTime||i.recorded),key:"Immunization: "+name+" — "+dateText(i.occurrenceDateTime||i.recorded)};
   });
   if(data.appointments===null){renderEmpty("appointments","Appointment information is not available right now.");}
   else {var upcoming=data.appointments.filter(function(a){return a.status!=="cancelled" && a.status!=="entered-in-error" && a.start && new Date(a.start)>=new Date();}).sort(function(a,b){return a.start.localeCompare(b.start);});
@@ -132,17 +132,19 @@ function renderEmpty(id,message){el(id).replaceChildren();var p=document.createE
 function renderGroup(id,items,extract){
   if(!items||!items.length){renderEmpty(id,"No information is available for this section right now.");return;}
   var host=el(id);host.replaceChildren();
-  items.slice(0,12).forEach(function(item){
+  items.slice(0,12).forEach(function(item,index){
     var x=extract(item),card=document.createElement("div");card.className="item";
+    // Distinguish separate FHIR records even when names and values match.
+    var prepId=id+":"+(item.id || String(index));
     var head=document.createElement("div");head.className="item-head";var title=document.createElement("span");title.className="item-title";title.textContent=x.title;head.appendChild(title);
     if(x.status){var badge=document.createElement("span");badge.className="pill";badge.textContent=x.status;head.appendChild(badge);}card.appendChild(head);
     if(x.detail){var p=document.createElement("p");p.textContent=x.detail;card.appendChild(p);}
     if(x.date){var small=document.createElement("div");small.className="meta";small.textContent=x.date;card.appendChild(small);}
-    card.dataset.prepKey=x.key;
+    card.dataset.prepKey=prepId;
     var add=document.createElement("button");add.type="button";add.className="button secondary no-print";
     add.addEventListener("click",function(){
-      if(!prepItems.some(function(p){return p.text===x.key;})){
-        prepItems.push({text:x.key});
+      if(!prepItems.some(function(p){return p.id===prepId;})){
+        prepItems.push({id:prepId,text:x.key});
         renderChecklist();
       }
       syncPrepCards();
@@ -152,7 +154,7 @@ function renderGroup(id,items,extract){
   });
 }
 function syncPrepCard(card){
-  var added=prepItems.some(function(p){return p.text===card.dataset.prepKey;});
+  var added=prepItems.some(function(p){return p.id===card.dataset.prepKey;});
   card.classList.toggle("added",added);
   var button=card.querySelector("button");
   if(button){
