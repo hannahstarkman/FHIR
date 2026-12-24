@@ -73,13 +73,3 @@ The app retrieves **AllergyIntolerance** and **Immunization** resources for disp
 - `.nojekyll` — GitHub Pages hosting support.
 - `README.md` — launch guide and recording requirement explanations.
 
-## Recording checklist (10:00 maximum)
-
-1. Show the working app and its patient-facing purpose, features, and change from the starter.
-2. Show the selected synthetic patient and explain the FHIR queries and resources in `index.html`.
-3. Open `launch.html` and identify launch type, issuer, client ID, scopes, redirect URI, and `FHIR.oauth2.authorize()`. Then show `FHIR.oauth2.ready()` in `index.html` and explain code → token → authorized FHIR requests.
-4. Demonstrate empty data and discuss precision and limitations.
-5. Explain synthetic data, secrets, browser tokens, and what is not clinically supported.
-6. Generate a synthetic-data sharing link / QR, and open it in the recipient viewer if the external demo service is functioning.
-
-The README supports the recording; it does not replace the live demonstrations.
