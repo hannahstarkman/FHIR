@@ -59,7 +59,7 @@ Cards show recorded fields without inventing missing values. Unavailable results
 
 All demonstrations must use **synthetic records from the SMART Health IT sandbox**. This is a public browser client and does not embed a client secret. Tokens are managed by the SMART JavaScript SDK during the browser session; do not put tokens, passwords, secrets, or sensitive screenshots into GitHub or the YouTube video. The checklist and questions are held in browser-page memory and not written to the FHIR server; refreshing or ending the page session can lose them. This demo has not been validated for clinical use. Authorization and FHIR endpoint availability depend on the sandbox.
 
-## Requirement 6 — Kill the Clipboard (optional, implemented as demo)
+## Requirement 6 — Kill the Clipboard
 
 The app retrieves **AllergyIntolerance** and **Immunization** resources for display and inclusion in the **SMART Health Link** workflow when available. A blank allergy or immunization list is not proof of absence. The original sharing workflow is retained. For the demonstrated synthetic patient Abdul Koepp, the recipient viewer was opened successfully in a browser during testing. `ipsBundle(data)` assembles a FHIR document-style patient summary from retrieved synthetic resources, including available allergy and immunization records; `createHealthLink(data)` encrypts the document, uploads encrypted content to the external `api.vaxx.link` demonstration service, and creates a viewer URL and QR code via `drawQr()`. The recipient can open the viewer link to access a structured summary, potentially reducing repeated manual transcription during an intake workflow.
 
